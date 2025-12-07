@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - The TeaLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Menu Page Specific Styles */
+        .menu-page {
+            padding-top: 80px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #f8faf8 0%, var(--cream) 100%);
+        }
+
+        .menu-hero {
+            background: linear-gradient(135deg, var(--primary-green) 0%, #1e3d29 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(143, 188, 143, 0.2) 0%, transparent 50%);
+        }
+
+        .menu-hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: white;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .menu-hero p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .ingredients-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .category-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--primary-green);
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-green);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        .category-title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--primary-green);
+        }
+
+        .category-price {
+            margin-left: auto;
+            background: var(--accent-green);
+            color: var(--primary-green);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(45, 90, 61, 0.12);
+            border-color: var(--accent-green);
+        }
+
+        .item-card.selected {
+            border-color: var(--primary-green);
+            background: linear-gradient(135deg, #f0f7f0 0%, white 100%);
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .item-emoji {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border-radius: 12px;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        .item-price {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .add-btn {
+            min-width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: 2px solid var(--primary-green);
+            background: white;
+            color: var(--primary-green);
+            font-size: 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .add-btn.has-quantity {
+            background: var(--primary-green);
+            color: white;
+            min-width: 70px;
+            padding: 0 0.75rem;
+            font-size: 1rem;
+        }
+
+        .add-btn .qty {
+            font-weight: 700;
+        }
+
+        /* Bottom Actions */
+        .bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            z-index: 50;
+        }
+
+        .action-btn {
+            flex: 1;
+            max-width: 250px;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn.payment {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+        }
+
+        .action-btn.payment:hover {
+            background: #1e3d29;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 90, 61, 0.3);
+        }
+
+        .action-btn.another {
+            background: white;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+        }
+
+        .action-btn.another:hover {
+            background: #f0f7f0;
+        }
+
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Cart Badge */
+        .cart-badge {
+            position: relative;
+        }
+
+        .cart-badge .badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 12px;
+            height: 12px;
+            background: #e74c3c;
+            border-radius: 50%;
+            display: none;
+            animation: pulse-badge 1.5s infinite;
+        }
+
+        .cart-badge .badge.active {
+            display: block;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Order Summary */
+        .order-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 100px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .order-summary h3 {
+            font-family: var(--font-display);
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .order-summary h3 svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--primary-green);
+        }
+
+        .formula-list {
+            list-style: none;
+        }
+
+        .formula-item {
+            padding: 1rem;
+            background: #f8faf8;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid var(--primary-green);
+        }
+
+        .formula-item h4 {
+            font-weight: 600;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .formula-item p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .formula-item .formula-total {
+            font-weight: 700;
+            color: var(--dark);
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #ddd;
+        }
+
+        .grand-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-green) 0%, #1e3d29 100%);
+            border-radius: 12px;
+            color: white;
+            margin-top: 1rem;
+        }
+
+        .grand-total span {
+            font-size: 1.1rem;
+        }
+
+        .grand-total strong {
+            font-size: 1.4rem;
+        }
+
+        .empty-order {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .empty-order svg {
+            width: 60px;
+            height: 60px;
+            stroke: #ccc;
+            margin-bottom: 1rem;
+        }
+
+        /* Header Cart Icon */
+        .header-cart {
+            position: relative;
+            margin-right: 1rem;
+        }
+
+        .header-cart svg {
+            width: 28px;
+            height: 28px;
+            stroke: white;
+            cursor: pointer;
+        }
+
+        .header-cart .cart-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 12px;
+            height: 12px;
+            background: #e74c3c;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .header-cart .cart-dot.active {
+            display: block;
+            animation: pulse-badge 1.5s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .ingredients-container {
+                padding: 1rem;
+            }
+
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-header {
+                flex-wrap: wrap;
+            }
+
+            .category-price {
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+
+            .bottom-actions {
+                padding: 1rem;
+                flex-direction: column;
+            }
+
+            .action-btn {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header" class="scrolled">
+        <a href="/" class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z M50 25 Q50 60, 50 85" 
+                          stroke-width="3" stroke="currentColor" fill="currentColor"/>
+                </svg>
+            </div>
+            <span class="logo-text">The TeaLab</span>
+        </a>
+        
+        <div style="display: flex; align-items: center;">
+            <a href="/cart" class="header-cart" id="headerCart">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-dot" id="cartDot"></span>
+            </a>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Side Menu -->
+    <nav class="side-menu" id="sideMenu">
+        <button class="close-btn" id="closeBtn" aria-label="Close Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        
+        <div class="menu-header">
+            <h3>Menu</h3>
+        </div>
+        
+        <ul class="menu-list">
+            <li>
+                <a href="/">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    Home
+                </a>
+            </li>
+            <li>
+                <a href="/menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                        <line x1="6" y1="1" x2="6" y2="4"></line>
+                        <line x1="10" y1="1" x2="10" y2="4"></line>
+                        <line x1="14" y1="1" x2="14" y2="4"></line>
+                    </svg>
+                    Menu
+                </a>
+            </li>
+            <li>
+                <a href="/cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    Cart
+                </a>
+            </li>
+            <li>
+                <a href="/review">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    Review
+                </a>
+            </li>
+            <li>
+                <a href="/login">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                    Login
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Menu Page Content -->
+    <main class="menu-page">
+        <!-- Hero -->
+        <div class="menu-hero">
+            <h1>🧪 Create Your Formula</h1>
+            <p>Mix your perfect drink from our premium ingredients</p>
+        </div>
+
+        <div class="ingredients-container">
+            <!-- Tea Category -->
+            <section class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8 2 4 6 4 12c0 4 2 8 8 10 6-2 8-6 8-10 0-6-4-10-8-10zm0 2c3 0 6 3 6 8s-2 6-6 8c-4-2-6-4-6-8s3-8 6-8z"/>
+                        </svg>
+                    </div>
+                    <h2 class="category-title">Tea Base</h2>
+                    <span class="category-price">35,000 VND each</span>
+                </div>
+                <div class="items-grid" id="teaItems">
+                    <div class="item-card" data-category="tea" data-name="Black Tea" data-price="35000">
+                        <div class="item-info">
+                            <span class="item-emoji">🫖</span>
+                            <div>
+                                <div class="item-name">Black Tea</div>
+                                <div class="item-price">35,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="tea" data-name="Green Tea" data-price="35000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍵</span>
+                            <div>
+                                <div class="item-name">Green Tea</div>
+                                <div class="item-price">35,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="tea" data-name="Oolong Tea" data-price="35000">
+                        <div class="item-info">
+                            <span class="item-emoji">🏺</span>
+                            <div>
+                                <div class="item-name">Oolong Tea</div>
+                                <div class="item-price">35,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="tea" data-name="Jasmine Tea" data-price="35000">
+                        <div class="item-info">
+                            <span class="item-emoji">🌸</span>
+                            <div>
+                                <div class="item-name">Jasmine Tea</div>
+                                <div class="item-price">35,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="tea" data-name="Matcha" data-price="35000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍃</span>
+                            <div>
+                                <div class="item-name">Matcha</div>
+                                <div class="item-price">35,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Milk Category -->
+            <section class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 2h8l2 4v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6l2-4zm0 6h8m-8 4h8"/>
+                        </svg>
+                    </div>
+                    <h2 class="category-title">Milk</h2>
+                    <span class="category-price">15,000 VND each</span>
+                </div>
+                <div class="items-grid" id="milkItems">
+                    <div class="item-card" data-category="milk" data-name="Fresh Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🥛</span>
+                            <div>
+                                <div class="item-name">Fresh Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Almond Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🌰</span>
+                            <div>
+                                <div class="item-name">Almond Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Lactose-free Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🧴</span>
+                            <div>
+                                <div class="item-name">Lactose-free Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Banana Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍌</span>
+                            <div>
+                                <div class="item-name">Banana Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Peach Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍑</span>
+                            <div>
+                                <div class="item-name">Peach Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Strawberry Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍓</span>
+                            <div>
+                                <div class="item-name">Strawberry Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Chocolate Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍫</span>
+                            <div>
+                                <div class="item-name">Chocolate Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Coconut Milk" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🥥</span>
+                            <div>
+                                <div class="item-name">Coconut Milk</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="milk" data-name="Yogurt" data-price="15000">
+                        <div class="item-info">
+                            <span class="item-emoji">🫙</span>
+                            <div>
+                                <div class="item-name">Yogurt</div>
+                                <div class="item-price">15,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Toppings Category -->
+            <section class="category-section">
+                <div class="category-header">
+                    <div class="category-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="8" cy="10" r="2"/>
+                            <circle cx="15" cy="9" r="1.5"/>
+                            <circle cx="12" cy="15" r="2"/>
+                        </svg>
+                    </div>
+                    <h2 class="category-title">Toppings</h2>
+                    <span class="category-price">7,000 VND each</span>
+                </div>
+                <div class="items-grid" id="toppingItems">
+                    <div class="item-card" data-category="topping" data-name="Choco Sauce" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">🍯</span>
+                            <div>
+                                <div class="item-name">Choco Sauce</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Caramel Sauce" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">🧈</span>
+                            <div>
+                                <div class="item-name">Caramel Sauce</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Taro Sauce" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">🟣</span>
+                            <div>
+                                <div class="item-name">Taro Sauce</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Strawberry Sauce" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">🫐</span>
+                            <div>
+                                <div class="item-name">Strawberry Sauce</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Boba" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">⚫</span>
+                            <div>
+                                <div class="item-name">Boba</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Peach Jelly" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">🟠</span>
+                            <div>
+                                <div class="item-name">Peach Jelly</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Creamfoam" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">☁️</span>
+                            <div>
+                                <div class="item-name">Creamfoam</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                    <div class="item-card" data-category="topping" data-name="Cheesefoam" data-price="7000">
+                        <div class="item-info">
+                            <span class="item-emoji">🧀</span>
+                            <div>
+                                <div class="item-name">Cheesefoam</div>
+                                <div class="item-price">7,000 VND</div>
+                            </div>
+                        </div>
+                        <button class="add-btn" onclick="addItem(this)">+</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Order Summary -->
+            <section class="order-summary" id="orderSummary">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    Your Order
+                </h3>
+                <div id="orderContent">
+                    <div class="empty-order">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <p>Start adding ingredients to create your formula!</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+        <button class="action-btn another" onclick="addAnotherFormula()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Another Formula
+        </button>
+        <a href="/cart" class="action-btn payment" id="paymentBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+            Payment
+        </a>
+    </div>
+
+    <script>
+        // DOM Elements
+        const hamburger = document.getElementById('hamburger');
+        const sideMenu = document.getElementById('sideMenu');
+        const overlay = document.getElementById('overlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const cartDot = document.getElementById('cartDot');
+
+        // State
+        let currentFormula = {};
+        let allFormulas = [];
+        let formulaCount = 0;
+
+        // Toggle Menu
+        function openMenu() {
+            sideMenu.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            sideMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        hamburger.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMenu();
+        });
+
+        // Add item to cart
+        function addItem(btn) {
+            const card = btn.closest('.item-card');
+            const name = card.dataset.name;
+            const price = parseInt(card.dataset.price);
+            const category = card.dataset.category;
+
+            // Update quantity
+            if (!currentFormula[name]) {
+                currentFormula[name] = { quantity: 0, price: price, category: category };
+            }
+            currentFormula[name].quantity++;
+
+            // Update button display
+            const qty = currentFormula[name].quantity;
+            btn.innerHTML = `+ <span class="qty">${qty}</span>`;
+            btn.classList.add('has-quantity');
+            
+            // Add selected class to card
+            card.classList.add('selected');
+
+            // Update cart badge
+            updateCartBadge();
+            
+            // Update order summary
+            updateOrderSummary();
+        }
+
+        // Update cart badge
+        function updateCartBadge() {
+            const hasItems = Object.keys(currentFormula).length > 0 || allFormulas.length > 0;
+            cartDot.classList.toggle('active', hasItems);
+        }
+
+        // Add another formula
+        function addAnotherFormula() {
+            // Save current formula if it has items
+            if (Object.keys(currentFormula).length > 0) {
+                formulaCount++;
+                allFormulas.push({
+                    id: formulaCount,
+                    items: { ...currentFormula }
+                });
+            }
+
+            // Reset current formula
+            currentFormula = {};
+
+            // Reset all buttons
+            document.querySelectorAll('.add-btn').forEach(btn => {
+                btn.innerHTML = '+';
+                btn.classList.remove('has-quantity');
+            });
+
+            // Remove selected class from all cards
+            document.querySelectorAll('.item-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Update order summary
+            updateOrderSummary();
+            
+            // Update cart badge
+            updateCartBadge();
+
+            // Show notification
+            showNotification('Ready for a new formula! 🧪');
+        }
+
+        // Calculate formula total
+        function calculateFormulaTotal(items) {
+            let total = 0;
+            for (const name in items) {
+                total += items[name].price * items[name].quantity;
+            }
+            return total;
+        }
+
+        // Format price
+        function formatPrice(price) {
+            return price.toLocaleString('vi-VN') + ' VND';
+        }
+
+        // Update order summary
+        function updateOrderSummary() {
+            const orderContent = document.getElementById('orderContent');
+            
+            // Check if there are any items
+            const hasCurrentItems = Object.keys(currentFormula).length > 0;
+            const hasSavedFormulas = allFormulas.length > 0;
+
+            if (!hasCurrentItems && !hasSavedFormulas) {
+                orderContent.innerHTML = `
+                    <div class="empty-order">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <p>Start adding ingredients to create your formula!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<ul class="formula-list">';
+            let grandTotal = 0;
+
+            // Render saved formulas
+            allFormulas.forEach((formula, index) => {
+                const total = calculateFormulaTotal(formula.items);
+                grandTotal += total;
+                html += renderFormulaItem(formula.items, `Formula #${formula.id}`, total);
+            });
+
+            // Render current formula
+            if (hasCurrentItems) {
+                const currentTotal = calculateFormulaTotal(currentFormula);
+                grandTotal += currentTotal;
+                const label = hasSavedFormulas ? `Formula #${formulaCount + 1} (Current)` : 'Current Formula';
+                html += renderFormulaItem(currentFormula, label, currentTotal);
+            }
+
+            html += '</ul>';
+
+            // Grand total
+            html += `
+                <div class="grand-total">
+                    <span>Grand Total:</span>
+                    <strong>${formatPrice(grandTotal)}</strong>
+                </div>
+            `;
+
+            orderContent.innerHTML = html;
+        }
+
+        // Render formula item
+        function renderFormulaItem(items, label, total) {
+            let itemsList = '';
+            const grouped = { tea: [], milk: [], topping: [] };
+
+            for (const name in items) {
+                const item = items[name];
+                grouped[item.category].push(`${name} x${item.quantity}`);
+            }
+
+            if (grouped.tea.length) itemsList += `<p>🍵 Tea: ${grouped.tea.join(', ')}</p>`;
+            if (grouped.milk.length) itemsList += `<p>🥛 Milk: ${grouped.milk.join(', ')}</p>`;
+            if (grouped.topping.length) itemsList += `<p>🧋 Toppings: ${grouped.topping.join(', ')}</p>`;
+
+            return `
+                <li class="formula-item">
+                    <h4>${label}</h4>
+                    ${itemsList}
+                    <p class="formula-total">Subtotal: ${formatPrice(total)}</p>
+                </li>
+            `;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--primary-green);
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 50px;
+                font-weight: 600;
+                z-index: 1000;
+                animation: slideDown 0.3s ease;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideUp 0.3s ease forwards';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // Save order to localStorage before going to payment
+        document.getElementById('paymentBtn').addEventListener('click', function(e) {
+            // Save current formula if has items
+            if (Object.keys(currentFormula).length > 0) {
+                formulaCount++;
+                allFormulas.push({
+                    id: formulaCount,
+                    items: { ...currentFormula }
+                });
+            }
+
+            // Check if there are any formulas
+            if (allFormulas.length === 0) {
+                e.preventDefault();
+                showNotification('Please add some ingredients first! 🧪');
+                return;
+            }
+
+            // Calculate total
+            let grandTotal = 0;
+            allFormulas.forEach(formula => {
+                grandTotal += calculateFormulaTotal(formula.items);
+            });
+
+            // Save to localStorage
+            localStorage.setItem('teaLabOrder', JSON.stringify({
+                formulas: allFormulas,
+                total: grandTotal
+            }));
+        });
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+            @keyframes slideUp {
+                from { opacity: 1; transform: translateX(-50%) translateY(0); }
+                to { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

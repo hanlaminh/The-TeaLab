@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews - The TeaLab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Review Page - Green Theme */
+        .review-page {
+            background: linear-gradient(180deg, #f8faf8 0%, var(--cream) 100%);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .review-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Page Hero */
+        .review-hero {
+            background: linear-gradient(135deg, var(--primary-green) 0%, #1e3d29 100%);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin: -1rem -1rem 1.5rem -1rem;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .review-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 80% 50%, rgba(143, 188, 143, 0.2) 0%, transparent 50%);
+        }
+
+        .review-hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            color: white;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .review-hero p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1rem;
+            position: relative;
+        }
+
+        /* Compose Box */
+        .compose-box {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(45, 90, 61, 0.1);
+            border: 1px solid rgba(45, 90, 61, 0.1);
+        }
+
+        .compose-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .compose-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--accent-green) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .compose-avatar span {
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .compose-input-area {
+            flex: 1;
+        }
+
+        .compose-input {
+            width: 100%;
+            background: #f8faf8;
+            border: 2px solid #e8f0e8;
+            border-radius: 12px;
+            padding: 1rem;
+            color: var(--dark);
+            font-size: 1rem;
+            font-family: var(--font-body);
+            resize: none;
+            min-height: 80px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .compose-input:focus {
+            border-color: var(--primary-green);
+        }
+
+        .compose-input::placeholder {
+            color: #999;
+        }
+
+        /* Star Rating Input */
+        .rating-input {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: #f8faf8;
+            border-radius: 12px;
+        }
+
+        .rating-input span {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .star-input {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .star-input svg {
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            fill: #ddd;
+            transition: all 0.2s ease;
+        }
+
+        .star-input svg:hover,
+        .star-input svg.active {
+            fill: #ffc107;
+            transform: scale(1.15);
+        }
+
+        /* Image Preview */
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .image-preview {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview .remove-img {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-preview .remove-img svg {
+            width: 14px;
+            height: 14px;
+            stroke: white;
+        }
+
+        .compose-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e8f0e8;
+        }
+
+        .compose-tools {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tool-btn {
+            background: #f0f7f0;
+            border: none;
+            padding: 0.6rem;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .tool-btn:hover {
+            background: var(--accent-green);
+        }
+
+        .tool-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--primary-green);
+        }
+
+        .post-btn {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .post-btn:hover {
+            background: #1e3d29;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(45, 90, 61, 0.3);
+        }
+
+        /* Review Feed */
+        .review-feed {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Review Card */
+        .review-card {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 20px rgba(45, 90, 61, 0.08);
+            border: 1px solid rgba(45, 90, 61, 0.08);
+            overflow: hidden;
+        }
+
+        .review-main {
+            padding: 1.5rem;
+        }
+
+        .review-header {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .review-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .review-user-info {
+            flex: 1;
+        }
+
+        .review-user-top {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .review-username {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .review-verified {
+            width: 16px;
+            height: 16px;
+            fill: var(--primary-green);
+        }
+
+        .review-time {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .review-rating {
+            display: flex;
+            gap: 0.15rem;
+            margin-top: 0.25rem;
+        }
+
+        .review-rating svg {
+            width: 14px;
+            height: 14px;
+            fill: #ffc107;
+        }
+
+        .review-rating svg.empty {
+            fill: #ddd;
+        }
+
+        /* 3-dot Menu */
+        .review-menu-wrapper {
+            position: relative;
+        }
+
+        .review-menu-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s ease;
+        }
+
+        .review-menu-btn:hover {
+            background: #f0f7f0;
+        }
+
+        .review-menu-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #888;
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            min-width: 150px;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--dark);
+            transition: background 0.2s ease;
+            text-align: left;
+        }
+
+        .dropdown-item:hover {
+            background: #f8faf8;
+        }
+
+        .dropdown-item.delete {
+            color: #e74c3c;
+        }
+
+        .dropdown-item.delete:hover {
+            background: #fef2f2;
+        }
+
+        .dropdown-item svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+        }
+
+        .review-content {
+            color: var(--dark);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+        }
+
+        .review-content .hashtag {
+            color: var(--primary-green);
+            font-weight: 500;
+        }
+
+        /* Review Images */
+        .review-images {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .review-images.single {
+            grid-template-columns: 1fr;
+        }
+
+        .review-images.double {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .review-images.triple {
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .review-images.triple .review-img:first-child {
+            grid-row: 1 / 3;
+        }
+
+        .review-images.quad {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+
+        .review-img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .review-img:hover {
+            opacity: 0.9;
+        }
+
+        .review-images.single .review-img {
+            aspect-ratio: 16/9;
+            max-height: 400px;
+        }
+
+        /* Review Actions */
+        .review-actions {
+            display: flex;
+            gap: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            margin: -0.5rem;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #f0f7f0;
+        }
+
+        .action-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke: #888;
+            fill: none;
+        }
+
+        .action-btn span {
+            color: #888;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .action-btn.liked svg {
+            fill: #e74c3c;
+            stroke: #e74c3c;
+        }
+
+        .action-btn.liked span {
+            color: #e74c3c;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            border-top: 1px solid #f0f0f0;
+            padding: 1.25rem 1.5rem;
+            background: #fafcfa;
+        }
+
+        .comments-list {
+            margin-bottom: 1rem;
+        }
+
+        .comment {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+        }
+
+        .comment:not(:last-child) {
+            border-bottom: 1px solid #eee;
+        }
+
+        .comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .comment-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .comment-username {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--dark);
+        }
+
+        .comment-time {
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        .comment-text {
+            font-size: 0.9rem;
+            color: #444;
+            line-height: 1.5;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .comment-action {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .comment-action:hover {
+            color: var(--primary-green);
+        }
+
+        .comment-action svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+        }
+
+        /* Comment Input */
+        .comment-input-box {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .comment-input-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--accent-green) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .comment-input-avatar span {
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .comment-input-wrapper {
+            flex: 1;
+            display: flex;
+            background: white;
+            border: 2px solid #e8f0e8;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .comment-input-wrapper:focus-within {
+            border-color: var(--primary-green);
+        }
+
+        .comment-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--dark);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .comment-input::placeholder {
+            color: #999;
+        }
+
+        .comment-submit {
+            background: none;
+            border: none;
+            color: var(--primary-green);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.2s ease;
+        }
+
+        .comment-submit:hover:not(:disabled) {
+            opacity: 1;
+        }
+
+        /* View More Comments */
+        .view-more-comments {
+            color: var(--primary-green);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0.5rem 0;
+            display: block;
+            background: none;
+            border: none;
+            font-weight: 500;
+        }
+
+        .view-more-comments:hover {
+            text-decoration: underline;
+        }
+
+        /* Image Modal */
+        .image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .image-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .image-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease;
+        }
+
+        .image-modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .image-modal-close svg {
+            width: 24px;
+            height: 24px;
+            stroke: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .review-container {
+                padding: 0.5rem;
+            }
+
+            .review-hero {
+                margin: -0.5rem -0.5rem 1rem -0.5rem;
+                padding: 2rem 1rem;
+            }
+
+            .compose-box,
+            .review-main,
+            .comments-section {
+                padding: 1rem;
+            }
+
+            .review-images.triple {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto;
+            }
+
+            .review-images.triple .review-img:first-child {
+                grid-row: auto;
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Hide file input */
+        .hidden-input {
+            display: none;
+        }
+
+        /* Delete confirmation animation */
+        .review-card.deleting {
+            animation: fadeOut 0.3s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+                height: 0;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header" class="scrolled">
+        <a href="/" class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z M50 25 Q50 60, 50 85" 
+                          stroke-width="3" stroke="currentColor" fill="currentColor"/>
+                </svg>
+            </div>
+            <span class="logo-text">The TeaLab</span>
+        </a>
+        
+        <div style="display: flex; align-items: center;">
+            <a href="/cart" style="position: relative; margin-right: 1rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width: 28px; height: 28px;">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </a>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Side Menu -->
+    <nav class="side-menu" id="sideMenu">
+        <button class="close-btn" id="closeBtn" aria-label="Close Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        
+        <div class="menu-header">
+            <h3>Menu</h3>
+        </div>
+        
+        <ul class="menu-list">
+            <li><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>Home</a></li>
+            <li><a href="/menu"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path></svg>Menu</a></li>
+            <li><a href="/cart"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>Cart</a></li>
+            <li><a href="/review"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>Review</a></li>
+            <li><a href="/login"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Review Page -->
+    <main class="review-page">
+        <div class="review-container">
+            <!-- Hero -->
+            <div class="review-hero">
+                <h1>🍵 Tea Talk</h1>
+                <p>Share your TeaLab experience with the community</p>
+            </div>
+
+            <!-- Compose Box -->
+            <div class="compose-box">
+                <div class="compose-header">
+                    <div class="compose-avatar">
+                        <span>Y</span>
+                    </div>
+                    <div class="compose-input-area">
+                        <textarea class="compose-input" id="composeInput" placeholder="Share your tea experience..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Rating Input -->
+                <div class="rating-input">
+                    <span>Your rating:</span>
+                    <div class="star-input" id="starInput">
+                        <svg viewBox="0 0 24 24" data-rating="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg viewBox="0 0 24 24" data-rating="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg viewBox="0 0 24 24" data-rating="3"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg viewBox="0 0 24 24" data-rating="4"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <svg viewBox="0 0 24 24" data-rating="5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div class="image-preview-container" id="imagePreview"></div>
+
+                <div class="compose-actions">
+                    <div class="compose-tools">
+                        <button class="tool-btn" onclick="document.getElementById('imageInput').click()" title="Add photo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </button>
+                        <button class="tool-btn" title="Add emoji">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                                <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="post-btn" id="postBtn" onclick="postReview()">Post</button>
+                </div>
+                <input type="file" id="imageInput" class="hidden-input" multiple accept="image/*" onchange="handleImageSelect(event)">
+            </div>
+
+            <!-- Review Feed -->
+            <div class="review-feed" id="reviewFeed">
+                <!-- Reviews will be populated by JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Image Modal -->
+    <div class="image-modal" id="imageModal">
+        <button class="image-modal-close" onclick="closeImageModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        <img id="modalImage" src="" alt="">
+    </div>
+
+    <script>
+        // DOM Elements
+        const hamburger = document.getElementById('hamburger');
+        const sideMenu = document.getElementById('sideMenu');
+        const overlay = document.getElementById('overlay');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // Toggle Menu
+        function openMenu() {
+            sideMenu.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            sideMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        hamburger.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        // State
+        let selectedRating = 0;
+        let selectedImages = [];
+        let activeDropdown = null;
+        let reviews = [
+            {
+                id: 1,
+                username: "tea_lover92",
+                avatar: null,
+                avatarColor: ["#667eea", "#764ba2"],
+                initial: "T",
+                verified: true,
+                time: "2h",
+                rating: 5,
+                content: "Just tried the Matcha Volcano and WOW! 🌋 The layers of peach milk and chocolate cream are absolutely divine. This is my new favorite! #TheTeaLab #MatchaLover",
+                images: [
+                    "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=600",
+                    "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600"
+                ],
+                likes: 42,
+                liked: false,
+                comments: [
+                    {
+                        id: 1,
+                        username: "bubble_queen",
+                        initial: "B",
+                        avatarColor: ["#f093fb", "#f5576c"],
+                        time: "1h",
+                        text: "Omg I need to try this! Which location did you go to?",
+                        likes: 5
+                    },
+                    {
+                        id: 2,
+                        username: "tea_lover92",
+                        initial: "T",
+                        avatarColor: ["#667eea", "#764ba2"],
+                        time: "45m",
+                        text: "@bubble_queen District 1 branch! They have the best baristas 🍵",
+                        likes: 3
+                    }
+                ]
+            },
+            {
+                id: 2,
+                username: "sarah_drinks",
+                avatar: null,
+                avatarColor: ["#11998e", "#38ef7d"],
+                initial: "S",
+                verified: false,
+                time: "5h",
+                rating: 4,
+                content: "The Caramel Oolong is smooth and perfectly balanced. Love the warm caramel notes! Only giving 4 stars because the wait was a bit long today. Still worth it though! ☕✨",
+                images: [
+                    "https://images.unsplash.com/photo-1558857563-b371033873b8?w=600"
+                ],
+                likes: 28,
+                liked: true,
+                comments: [
+                    {
+                        id: 1,
+                        username: "mike_foodie",
+                        initial: "M",
+                        avatarColor: ["#ee0979", "#ff6a00"],
+                        time: "4h",
+                        text: "The caramel oolong is my go-to! Try adding boba next time 🧋",
+                        likes: 8
+                    }
+                ]
+            },
+            {
+                id: 3,
+                username: "nguyen_minh",
+                avatar: null,
+                avatarColor: ["#fc4a1a", "#f7b733"],
+                initial: "N",
+                verified: true,
+                time: "1d",
+                rating: 5,
+                content: "Brought my whole family here and everyone created their own unique formula! My kids loved mixing different toppings. Such a fun experience! The staff was super helpful explaining all the options 🍵👨‍👩‍👧‍👦\n\n#FamilyTime #TeaLabExperience",
+                images: [
+                    "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=600",
+                    "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600",
+                    "https://images.unsplash.com/photo-1525803377221-4e935bdc67e7?w=600"
+                ],
+                likes: 156,
+                liked: false,
+                comments: []
+            }
+        ];
+
+        // Initialize
+        renderReviews();
+        initStarRating();
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (activeDropdown && !e.target.closest('.review-menu-wrapper')) {
+                activeDropdown.classList.remove('active');
+                activeDropdown = null;
+            }
+        });
+
+        // Star Rating
+        function initStarRating() {
+            const stars = document.querySelectorAll('#starInput svg');
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    selectedRating = parseInt(star.dataset.rating);
+                    updateStars();
+                });
+                star.addEventListener('mouseenter', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    highlightStars(rating);
+                });
+            });
+            document.getElementById('starInput').addEventListener('mouseleave', updateStars);
+        }
+
+        function highlightStars(rating) {
+            const stars = document.querySelectorAll('#starInput svg');
+            stars.forEach((star, index) => {
+                star.classList.toggle('active', index < rating);
+            });
+        }
+
+        function updateStars() {
+            highlightStars(selectedRating);
+        }
+
+        // Image handling
+        function handleImageSelect(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                if (selectedImages.length < 4) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        selectedImages.push(e.target.result);
+                        renderImagePreviews();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            event.target.value = '';
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagePreview');
+            container.innerHTML = selectedImages.map((img, index) => `
+                <div class="image-preview">
+                    <img src="${img}" alt="Preview">
+                    <button class="remove-img" onclick="removeImage(${index})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        // Post Review
+        function postReview() {
+            const content = document.getElementById('composeInput').value.trim();
+            if (!content && selectedImages.length === 0) return;
+
+            const newReview = {
+                id: Date.now(),
+                username: "you",
+                avatar: null,
+                avatarColor: ["#2D5A3D", "#4A7C59"],
+                initial: "Y",
+                verified: false,
+                time: "Just now",
+                rating: selectedRating,
+                content: content,
+                images: [...selectedImages],
+                likes: 0,
+                liked: false,
+                comments: []
+            };
+
+            reviews.unshift(newReview);
+            renderReviews();
+
+            // Reset compose box
+            document.getElementById('composeInput').value = '';
+            selectedRating = 0;
+            selectedImages = [];
+            updateStars();
+            renderImagePreviews();
+        }
+
+        // Toggle dropdown menu
+        function toggleDropdown(reviewId, event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById(`dropdown-${reviewId}`);
+            
+            // Close any open dropdown
+            if (activeDropdown && activeDropdown !== dropdown) {
+                activeDropdown.classList.remove('active');
+            }
+            
+            dropdown.classList.toggle('active');
+            activeDropdown = dropdown.classList.contains('active') ? dropdown : null;
+        }
+
+        // Delete Review
+        function deleteReview(reviewId) {
+            const card = document.querySelector(`[data-id="${reviewId}"]`);
+            card.classList.add('deleting');
+            
+            setTimeout(() => {
+                reviews = reviews.filter(r => r.id !== reviewId);
+                renderReviews();
+            }, 300);
+            
+            // Close dropdown
+            if (activeDropdown) {
+                activeDropdown.classList.remove('active');
+                activeDropdown = null;
+            }
+        }
+
+        // Render Reviews
+        function renderReviews() {
+            const feed = document.getElementById('reviewFeed');
+            feed.innerHTML = reviews.map(review => renderReviewCard(review)).join('');
+        }
+
+        function renderReviewCard(review) {
+            const imageClass = review.images.length === 1 ? 'single' : 
+                              review.images.length === 2 ? 'double' : 
+                              review.images.length === 3 ? 'triple' : 'quad';
+
+            const starsHtml = Array(5).fill(0).map((_, i) => 
+                `<svg viewBox="0 0 24 24" class="${i < review.rating ? '' : 'empty'}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`
+            ).join('');
+
+            const imagesHtml = review.images.length > 0 ? `
+                <div class="review-images ${imageClass}">
+                    ${review.images.map(img => `<img class="review-img" src="${img}" onclick="openImageModal('${img}')">`).join('')}
+                </div>
+            ` : '';
+
+            const commentsHtml = review.comments.length > 0 ? `
+                <div class="comments-section">
+                    ${review.comments.length > 2 ? `<button class="view-more-comments">View all ${review.comments.length} comments</button>` : ''}
+                    <div class="comments-list">
+                        ${review.comments.slice(-2).map(comment => renderComment(comment)).join('')}
+                    </div>
+                    <div class="comment-input-box">
+                        <div class="comment-input-avatar"><span>Y</span></div>
+                        <div class="comment-input-wrapper">
+                            <input type="text" class="comment-input" placeholder="Add a comment..." onkeypress="handleCommentKey(event, ${review.id})">
+                            <button class="comment-submit" onclick="addComment(${review.id}, this)">Post</button>
+                        </div>
+                    </div>
+                </div>
+            ` : `
+                <div class="comments-section">
+                    <div class="comment-input-box">
+                        <div class="comment-input-avatar"><span>Y</span></div>
+                        <div class="comment-input-wrapper">
+                            <input type="text" class="comment-input" placeholder="Add a comment..." onkeypress="handleCommentKey(event, ${review.id})">
+                            <button class="comment-submit" onclick="addComment(${review.id}, this)">Post</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Process content for hashtags
+            const processedContent = review.content.replace(/#(\w+)/g, '<span class="hashtag">#$1</span>');
+
+            return `
+                <article class="review-card" data-id="${review.id}">
+                    <div class="review-main">
+                        <div class="review-header">
+                            <div class="review-avatar">
+                                <div class="review-avatar-placeholder" style="background: linear-gradient(135deg, ${review.avatarColor[0]} 0%, ${review.avatarColor[1]} 100%);">
+                                    ${review.initial}
+                                </div>
+                            </div>
+                            <div class="review-user-info">
+                                <div class="review-user-top">
+                                    <span class="review-username">${review.username}</span>
+                                    ${review.verified ? `<svg class="review-verified" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" fill="currentColor"/></svg>` : ''}
+                                    <span class="review-time">· ${review.time}</span>
+                                </div>
+                                ${review.rating > 0 ? `<div class="review-rating">${starsHtml}</div>` : ''}
+                            </div>
+                            <div class="review-menu-wrapper">
+                                <button class="review-menu-btn" onclick="toggleDropdown(${review.id}, event)">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle><circle cx="5" cy="12" r="1.5"></circle></svg>
+                                </button>
+                                <div class="dropdown-menu" id="dropdown-${review.id}">
+                                    <button class="dropdown-item delete" onclick="deleteReview(${review.id})">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                            <line x1="10" y1="11" x2="10" y2="17"></line>
+                                            <line x1="14" y1="11" x2="14" y2="17"></line>
+                                        </svg>
+                                        Delete Post
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="review-content">${processedContent}</div>
+                        ${imagesHtml}
+                        <div class="review-actions">
+                            <button class="action-btn ${review.liked ? 'liked' : ''}" onclick="toggleLike(${review.id})">
+                                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                                <span>${review.likes}</span>
+                            </button>
+                            <button class="action-btn" onclick="focusComment(${review.id})">
+                                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                                </svg>
+                                <span>${review.comments.length}</span>
+                            </button>
+                            <button class="action-btn">
+                                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                                    <polyline points="16 6 12 2 8 6"></polyline>
+                                    <line x1="12" y1="2" x2="12" y2="15"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    ${commentsHtml}
+                </article>
+            `;
+        }
+
+        function renderComment(comment) {
+            return `
+                <div class="comment">
+                    <div class="comment-avatar">
+                        <div class="comment-avatar-placeholder" style="background: linear-gradient(135deg, ${comment.avatarColor[0]} 0%, ${comment.avatarColor[1]} 100%);">
+                            ${comment.initial}
+                        </div>
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-header">
+                            <span class="comment-username">${comment.username}</span>
+                            <span class="comment-time">${comment.time}</span>
+                        </div>
+                        <div class="comment-text">${comment.text}</div>
+                        <div class="comment-actions">
+                            <button class="comment-action">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                                ${comment.likes}
+                            </button>
+                            <button class="comment-action">Reply</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Interactions
+        function toggleLike(reviewId) {
+            const review = reviews.find(r => r.id === reviewId);
+            if (review) {
+                review.liked = !review.liked;
+                review.likes += review.liked ? 1 : -1;
+                renderReviews();
+            }
+        }
+
+        function focusComment(reviewId) {
+            const card = document.querySelector(`[data-id="${reviewId}"]`);
+            const input = card.querySelector('.comment-input');
+            input.focus();
+        }
+
+        function handleCommentKey(event, reviewId) {
+            if (event.key === 'Enter') {
+                addComment(reviewId, event.target.nextElementSibling);
+            }
+        }
+
+        function addComment(reviewId, btn) {
+            const input = btn.previousElementSibling;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const review = reviews.find(r => r.id === reviewId);
+            if (review) {
+                review.comments.push({
+                    id: Date.now(),
+                    username: "you",
+                    initial: "Y",
+                    avatarColor: ["#2D5A3D", "#4A7C59"],
+                    time: "Just now",
+                    text: text,
+                    likes: 0
+                });
+                renderReviews();
+            }
+        }
+
+        // Image Modal
+        function openImageModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('imageModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('imageModal')) {
+                closeImageModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeImageModal();
+                closeMenu();
+                if (activeDropdown) {
+                    activeDropdown.classList.remove('active');
+                    activeDropdown = null;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The TeaLab - Where You Create Your Own Flavor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <a href="/" class="logo">
+            <div class="logo-icon">
+                <!-- Leaf Logo SVG -->
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z M50 25 Q50 60, 50 85" 
+                          stroke-width="3" stroke="currentColor" fill="currentColor"/>
+                    <path d="M50 40 Q30 50, 25 65 M50 55 Q70 60, 75 75" 
+                          stroke-width="2" stroke="rgba(255,255,255,0.5)" fill="none"/>
+                </svg>
+            </div>
+            <span class="logo-text">The TeaLab</span>
+        </a>
+        
+        <div style="display: flex; align-items: center;">
+            <a href="/cart" class="header-cart" id="headerCart" style="position: relative; margin-right: 1rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 28px; height: 28px;">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </a>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Side Menu -->
+    <nav class="side-menu" id="sideMenu">
+        <button class="close-btn" id="closeBtn" aria-label="Close Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        
+        <div class="menu-header">
+            <h3>Menu</h3>
+        </div>
+        
+        <ul class="menu-list">
+            <li>
+                <a href="/">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    Home
+                </a>
+            </li>
+            <li>
+                <a href="/menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                        <line x1="6" y1="1" x2="6" y2="4"></line>
+                        <line x1="10" y1="1" x2="10" y2="4"></line>
+                        <line x1="14" y1="1" x2="14" y2="4"></line>
+                    </svg>
+                    Menu
+                </a>
+            </li>
+            <li>
+                <a href="/cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    Cart
+                </a>
+            </li>
+            <li>
+                <a href="/review">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    Review
+                </a>
+            </li>
+            <li>
+                <a href="/login">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                    </svg>
+                    Login
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-pattern"></div>
+        
+        <!-- Floating Leaves -->
+        <div class="hero-leaves">
+            <svg class="floating-leaf" width="80" height="100" viewBox="0 0 100 100" style="top: 10%; left: 10%;">
+                <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z" fill="white"/>
+            </svg>
+            <svg class="floating-leaf" width="60" height="80" viewBox="0 0 100 100" style="top: 20%; right: 15%;">
+                <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z" fill="white"/>
+            </svg>
+            <svg class="floating-leaf" width="70" height="90" viewBox="0 0 100 100" style="bottom: 30%; left: 5%;">
+                <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z" fill="white"/>
+            </svg>
+            <svg class="floating-leaf" width="50" height="70" viewBox="0 0 100 100" style="bottom: 20%; right: 10%;">
+                <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z" fill="white"/>
+            </svg>
+        </div>
+        
+        <div class="hero-content">
+            <h1 class="hero-title">The TeaLab</h1>
+            <p class="hero-subtitle">Where you create your own flavor of drinks...</p>
+            <div class="explore-box">Explore the Flavor Lab</div>
+        </div>
+        
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="7 13 12 18 17 13"></polyline>
+                <polyline points="7 6 12 11 17 6"></polyline>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <h2 class="section-title">Signature Formulas</h2>
+        
+        <div class="products-grid">
+            <!-- Product 1 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="product-number">Formula #01</span>
+                    <div class="product-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="50" cy="25" rx="30" ry="10"/>
+                            <path d="M20 25 L25 85 C25 90, 75 90, 75 85 L80 25" fill="none" stroke="white" stroke-width="4"/>
+                            <path d="M30 45 Q50 55, 70 45" fill="none" stroke="white" stroke-width="2" opacity="0.6"/>
+                            <path d="M32 60 Q50 70, 68 60" fill="none" stroke="white" stroke-width="2" opacity="0.4"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">Caramel Oolong Milktea</h3>
+                    <p class="product-description">A smooth Oolong base infused with warm caramel notes.</p>
+                </div>
+            </article>
+            
+            <!-- Product 2 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="product-number">Formula #02</span>
+                    <div class="product-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="50" cy="20" rx="28" ry="8"/>
+                            <path d="M22 20 L28 80 C28 88, 72 88, 72 80 L78 20" fill="none" stroke="white" stroke-width="4"/>
+                            <ellipse cx="50" cy="35" rx="20" ry="5" fill="white" opacity="0.3"/>
+                            <path d="M78 40 Q95 45, 90 60 Q85 75, 72 65" fill="none" stroke="white" stroke-width="3"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">Black Tea Creamfoam</h3>
+                    <p class="product-description">Bold black tea topped with a silky cream foam.</p>
+                </div>
+            </article>
+            
+            <!-- Product 3 -->
+            <article class="product-card">
+                <div class="product-image">
+                    <span class="product-number">Formula #03</span>
+                    <div class="product-icon">
+                        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M25 90 L35 30 Q50 15, 65 30 L75 90 Z" fill="none" stroke="white" stroke-width="4"/>
+                            <path d="M30 75 L70 75" stroke="white" stroke-width="2" opacity="0.5"/>
+                            <path d="M32 60 L68 60" stroke="white" stroke-width="2" opacity="0.4"/>
+                            <path d="M34 45 L66 45" stroke="white" stroke-width="2" opacity="0.3"/>
+                            <circle cx="50" cy="25" r="8" fill="white" opacity="0.6"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="product-content">
+                    <h3 class="product-title">Matcha Volcano</h3>
+                    <p class="product-description">Premium Japanese Matcha poured over layers of peach milk and chocolate cream.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="about-container">
+            <h2 class="section-title">About Us</h2>
+            <p class="about-text">
+                At The TeaLab, we believe that every cup of tea should be an experiment - crafted, tested, and perfected by you. Born from the idea that flavor is personal, we created a space where customers become flavor scientists, free to mix, match, and design their own unique formulas. From premium tea bases and high-quality ingredients, every element in our Lab is chosen to materialize your creativity and curiosity. The TeaLab exists to transform a simple drink into an experience of discovery - where your imagination becomes the recipe.
+            </p>
+            <p class="about-quote">
+                "Your imagination becomes the recipe."
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 5 C20 25, 10 60, 50 95 C90 60, 80 25, 50 5 Z M50 25 Q50 60, 50 85" 
+                              stroke-width="3" stroke="currentColor" fill="currentColor"/>
+                    </svg>
+                    <span>The TeaLab</span>
+                </div>
+                <p>Where you create your own flavor of drinks. Experiment, discover, and enjoy your perfect cup.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <div class="contact-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span>123 ABC Street, District 1, HCMC</span>
+                </div>
+                <div class="contact-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span>+84 XXX XXX XXX</span>
+                </div>
+                <div class="contact-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <div>
+                        <span>Mon - Fri: 8:00 - 22:00</span><br>
+                        <span>Sat - Sun: 8:00 - 23:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Follow Us</h4>
+                <p>Stay connected for updates and special offers!</p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="white" stroke-width="2"/>
+                            <circle cx="12" cy="12" r="4" fill="none" stroke="white" stroke-width="2"/>
+                            <circle cx="17.5" cy="6.5" r="1.5" fill="white"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2024 The TeaLab. All rights reserved. Crafted with 🍵 and love.</p>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const hamburger = document.getElementById('hamburger');
+        const sideMenu = document.getElementById('sideMenu');
+        const overlay = document.getElementById('overlay');
+        const closeBtn = document.getElementById('closeBtn');
+        const header = document.getElementById('header');
+
+        // Toggle Menu
+        function openMenu() {
+            sideMenu.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            sideMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        hamburger.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        // Close menu on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeMenu();
+        });
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scroll for explore button
+        document.querySelector('.explore-box').addEventListener('click', () => {
+            document.getElementById('products').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Animate product cards on scroll
+        document.querySelectorAll('.product-card').forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = `all 0.6s ease ${index * 0.2}s`;
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
+

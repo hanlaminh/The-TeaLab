@@ -1,0 +1,24 @@
+Last login: Mon Dec  8 03:56:15 on ttys002
+macvn@iMac-cua-Mac thư mục không có tiêu đề % git init
+git add .
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/hanlaminh/The-TeaLab.git
+git push -u origin main
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
